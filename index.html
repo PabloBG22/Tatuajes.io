@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Tatuajes</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a1a;
+      color: #f0f0f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #111;
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #e63946;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #e63946;
+      letter-spacing: 1px;
+    }
+
+    header span { font-size: 1.8rem; }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .form-card {
+      background: #2a2a2a;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 36px;
+      border: 1px solid #333;
+    }
+
+    .form-card h2 {
+      font-size: 1.1rem;
+      color: #e63946;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      color: #f0f0f0;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: #e63946; }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select option { background: #2a2a2a; }
+
+    .btn {
+      background: #e63946;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 28px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .btn:hover { background: #c1121f; }
+    .btn:active { transform: scale(0.98); }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: #e63946;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar input, .filter-bar select {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    #appointments-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .appointment-card {
+      background: #2a2a2a;
+      border-radius: 10px;
+      padding: 18px 22px;
+      border-left: 4px solid #e63946;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+
+    .appointment-card:hover { background: #333; }
+
+    .appt-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .appt-info p {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .appt-info .badge {
+      display: inline-block;
+      background: #e63946;
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .appt-actions { display: flex; gap: 10px; align-items: flex-start; }
+
+    .btn-sm {
+      background: transparent;
+      border: 1px solid #555;
+      color: #ccc;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-sm:hover { border-color: #e63946; color: #e63946; }
+
+    .btn-sm.danger:hover { background: #e63946; border-color: #e63946; color: #fff; }
+
+    .empty-state {
+      text-align: center;
+      color: #555;
+      padding: 40px 0;
+      font-size: 0.95rem;
+    }
+
+    .empty-state span { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span>🖋️</span>
+    <h1>Agenda de Tatuajes</h1>
+  </header>
+
+  <div class="container">
+
+    <!-- Formulario -->
+    <div class="form-card">
+      <h2>Nueva Cita</h2>
+      <div class="form-grid">
+        <div>
+          <label for="client-name">Nombre del cliente</label>
+          <input type="text" id="client-name" placeholder="Ej. María García" />
+        </div>
+        <div>
+          <label for="client-phone">Teléfono</label>
+          <input type="tel" id="client-phone" placeholder="Ej. 612 345 678" />
+        </div>
+        <div>
+          <label for="appt-date">Fecha</label>
+          <input type="date" id="appt-date" />
+        </div>
+        <div>
+          <label for="appt-time">Hora</label>
+          <input type="time" id="appt-time" />
+        </div>
+        <div>
+          <label for="appt-artist">Artista</label>
+          <input type="text" id="appt-artist" placeholder="Nombre del tatuador" />
+        </div>
+        <div>
+          <label for="appt-status">Estado</label>
+          <select id="appt-status">
+            <option value="Confirmada">Confirmada</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Completada">Completada</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="appt-notes">Descripción / Notas</label>
+          <textarea id="appt-notes" placeholder="Zona del cuerpo, estilo, tamaño, referencias..."></textarea>
+        </div>
+      </div>
+      <button class="btn" onclick="addAppointment()">+ Agregar Cita</button>
+    </div>
+
+    <!-- Lista -->
+    <div class="section-title">Citas Programadas</div>
+
+    <div class="filter-bar">
+      <input type="text" id="search" placeholder="Buscar cliente o artista..." oninput="renderList()" />
+      <select id="filter-status" onchange="renderList()">
+        <option value="">Todos los estados</option>
+        <option value="Confirmada">Confirmada</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Completada">Completada</option>
+        <option value="Cancelada">Cancelada</option>
+      </select>
+    </div>
+
+    <div id="appointments-list"></div>
+
+  </div>
+
+  <script>
+    const STATUS_COLORS = {
+      Confirmada: '#2a9d8f',
+      Pendiente:  '#e9c46a',
+      Completada: '#6a994e',
+      Cancelada:  '#888',
+    };
+
+    let appointments = JSON.parse(localStorage.getItem('tatuajes_agenda') || '[]');
+
+    function save() {
+      localStorage.setItem('tatuajes_agenda', JSON.stringify(appointments));
+    }
+
+    function addAppointment() {
+      const name   = document.getElementById('client-name').value.trim();
+      const phone  = document.getElementById('client-phone').value.trim();
+      const date   = document.getElementById('appt-date').value;
+      const time   = document.getElementById('appt-time').value;
+      const artist = document.getElementById('appt-artist').value.trim();
+      const status = document.getElementById('appt-status').value;
+      const notes  = document.getElementById('appt-notes').value.trim();
+
+      if (!name || !date || !time) {
+        alert('Por favor completa al menos: nombre, fecha y hora.');
+        return;
+      }
+
+      appointments.push({ id: Date.now(), name, phone, date, time, artist, status, notes });
+      appointments.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      save();
+      renderList();
+      clearForm();
+    }
+
+    function deleteAppointment(id) {
+      if (!confirm('¿Eliminar esta cita?')) return;
+      appointments = appointments.filter(a => a.id !== id);
+      save();
+      renderList();
+    }
+
+    function changeStatus(id, newStatus) {
+      const appt = appointments.find(a => a.id === id);
+      if (appt) { appt.status = newStatus; save(); renderList(); }
+    }
+
+    function clearForm() {
+      ['client-name','client-phone','appt-date','appt-time','appt-artist','appt-notes'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('appt-status').value = 'Confirmada';
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function renderList() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const filterStatus = document.getElementById('filter-status').value;
+      const list = document.getElementById('appointments-list');
+
+      let filtered = appointments.filter(a => {
+        const matchSearch = a.name.toLowerCase().includes(search) || (a.artist || '').toLowerCase().includes(search);
+        const matchStatus = !filterStatus || a.status === filterStatus;
+        return matchSearch && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state"><span>📋</span>No hay citas registradas.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(a => `
+        <div class="appointment-card">
+          <div class="appt-info">
+            <h3>${a.name}</h3>
+            <p>📅 ${formatDate(a.date)} &nbsp;⏰ ${a.time}${a.artist ? ` &nbsp;✏️ ${a.artist}` : ''}${a.phone ? ` &nbsp;📞 ${a.phone}` : ''}</p>
+            ${a.notes ? `<p style="margin-top:6px;color:#ccc;">${a.notes}</p>` : ''}
+            <span class="badge" style="background:${STATUS_COLORS[a.status] || '#555'}">${a.status}</span>
+          </div>
+          <div class="appt-actions">
+            <select class="btn-sm" onchange="changeStatus(${a.id}, this.value)" style="padding:5px 8px;">
+              ${['Confirmada','Pendiente','Completada','Cancelada'].map(s =>
+                `<option ${s === a.status ? 'selected' : ''}>${s}</option>`
+              ).join('')}
+            </select>
+            <button class="btn-sm danger" onclick="deleteAppointment(${a.id})">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderList();
+  </script>
+
+</body>
+</html>
